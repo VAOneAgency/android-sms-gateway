@@ -41,6 +41,7 @@ class WebHooksServiceValidationTest {
         every { context.getString(any<Int>()) } returns "notification"
         mockkStatic(URLUtil::class)
         every { URLUtil.isHttpsUrl(any()) } returns true
+        every { URLUtil.isHttpUrl(any()) } returns false
         startKoin { modules(module { single<Context> { context } }) }
     }
 
