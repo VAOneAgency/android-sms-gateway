@@ -246,6 +246,15 @@ The `mms:downloaded` `messageId` has two formats, selected by
   device-local `content://mms` row `_id`. That counter restarts after a
   handset replacement and can overlap with other devices on the same account.
 
+When **Enabled**, the digest covers sender, timestamp, subject, body,
+recipients, and attachment **metadata only** — not attachment bytes. Two
+distinct MMS with identical sender, sorted TO recipients, second-resolution
+timestamp, subject, body, and identical attachment type/name/size (but
+different file bytes) produce the **same** `messageId`; the app then treats
+the second message as already processed (`isMessageProcessed`), suppressing
+its inbox entry, `mms:downloaded`, and attachment storage. This is an
+accepted limitation; `messageId` is a hash, not a unique identity.
+
 Either way the same string is used throughout a downloaded MMS flow: the
 webhook `messageId`, the cloud upload id, the `id` returned by `GET /inbox`,
 and the key for attachment downloads.
