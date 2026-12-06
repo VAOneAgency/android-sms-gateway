@@ -36,7 +36,7 @@ class IncomingMessagesService(
         }
 
         return IncomingMessage(
-            id = buildId(message),
+            id = message.id,
             type = type,
             sender = message.address,
             recipient = recipient,
@@ -138,19 +138,12 @@ class IncomingMessagesService(
         return repository.select(type, from, to, limit, offset)
     }
 
-    fun getById(id: String): IncomingMessage? {
-        return repository.selectById(id)
-    }
-
     fun findAttachment(id: String, partId: Long): MmsAttachmentStorage.StoredAttachment? {
         return attachmentStorage.find(id, partId)
     }
 
     fun isMessageProcessed(message: InboxMessage): Boolean {
-        if (getById(buildId(message)) != null) return true
-        // Remove the legacy lookup after 2027-12-05 (one year from 2026-12-05),
-        // once rows keyed by the old mms:<hash> format have aged out.
-        return message is InboxMessage.MMS && getById(legacyMmsInboxId(message.messageId)) != null
+        return repository.selectById(message.id) != null
     }
 
     fun start(context: Context) {
@@ -166,17 +159,6 @@ class IncomingMessagesService(
         val lifetime = settings.lifetimeDays ?: return
         repository.truncate(System.currentTimeMillis() - lifetime * 86400000L)
         attachmentStorage.cleanup(lifetime)
-    }
-
-    private fun buildId(message: InboxMessage): String {
-        val prefix = when (message) {
-            is InboxMessage.Data -> "data:"
-            is InboxMessage.MMS -> return message.messageId
-            is InboxMessage.MmsHeaders -> "mms-header:"
-            is InboxMessage.Text -> "text:"
-        }
-
-        return prefix + message.hashCode().toString()
     }
 
     private fun InboxMessage.toPreview(): String {
