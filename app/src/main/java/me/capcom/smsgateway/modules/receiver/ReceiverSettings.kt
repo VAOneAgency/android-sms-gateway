@@ -16,11 +16,6 @@ class ReceiverSettings(
         get() = storage.get<Boolean>(MMS_GLOBAL_MESSAGE_ID) ?: true
         set(value) = storage.set(MMS_GLOBAL_MESSAGE_ID, value)
 
-    fun migrateMmsMessageId(isFreshInstall: Boolean) {
-        if (storage.get<Boolean>(MMS_GLOBAL_MESSAGE_ID) != null) return
-        mmsGlobalMessageId = isFreshInstall
-    }
-
     /**
      * Maximum size of an MMS attachment that may be inlined (base64) into
      * webhook payloads and cloud uploads. Larger parts are kept on the device

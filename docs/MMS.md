@@ -235,7 +235,7 @@ The `mms:downloaded` `messageId` has two formats, selected by
 `PATCH /settings {"receiver":{"mms_global_message_id":true}}`, scope
 `settings:write`):
 
-- **Enabled (default on new installations).** `mms:` followed by the first
+- **Enabled (default).** `mms:` followed by the first
   16 bytes (128 bits, 32 lowercase hex digits) of the SHA-256 digest of the
   sender, receive timestamp, subject, body, sorted TO recipients, and sorted
   attachment metadata (content type, name, size). The resulting 36 characters
@@ -243,7 +243,7 @@ The `mms:downloaded` `messageId` has two formats, selected by
   `messageId`, the inbox row id and the attachment key. Provider-local values
   (`_id`, `partId`) and inline attachment bytes are excluded, so the ID does
   not depend on the handset and stays stable across retries and inbox exports.
-- **Disabled (default when upgrading an existing installation).** The
+- **Disabled (opt-out).** The
   device-local `content://mms` row `_id`. That counter restarts after a
   handset replacement and can overlap with other devices on the same account.
 

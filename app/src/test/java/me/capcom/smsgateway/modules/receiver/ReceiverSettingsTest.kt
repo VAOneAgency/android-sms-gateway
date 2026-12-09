@@ -190,35 +190,6 @@ internal class ReceiverSettingsTest {
     }
 
     @Test
-    fun migrationEnablesGlobalMessageIdForFreshInstall() {
-        val settings = ReceiverSettings(FakeKeyValueStorage())
-
-        settings.migrateMmsMessageId(true)
-
-        assertTrue(settings.mmsGlobalMessageId)
-    }
-
-    @Test
-    fun migrationKeepsLegacyMessageIdForUpgradedInstall() {
-        val settings = ReceiverSettings(FakeKeyValueStorage())
-
-        settings.migrateMmsMessageId(false)
-
-        assertFalse(settings.mmsGlobalMessageId)
-    }
-
-    @Test
-    fun migrationDoesNotOverwriteAnExplicitValue() {
-        val storage = FakeKeyValueStorage()
-        storage.set(GLOBAL_MESSAGE_ID_KEY, false)
-        val settings = ReceiverSettings(storage)
-
-        settings.migrateMmsMessageId(true)
-
-        assertFalse(settings.mmsGlobalMessageId)
-    }
-
-    @Test
     fun exportsAndImportsGlobalMessageId() {
         val storage = FakeKeyValueStorage()
         val settings = ReceiverSettings(storage)
