@@ -260,10 +260,10 @@ Either way the same string is used throughout a downloaded MMS flow: the
 webhook `messageId`, the cloud upload id, the `id` returned by `GET /inbox`,
 and the key for attachment downloads.
 
-Existing installations keep the legacy format until the setting is enabled;
-new installations start with it enabled. Enabling it mid-stream changes the
-format only for messages received afterwards — older messages keep their
-original IDs and their attachments remain fetchable.
+Global message IDs are enabled by default for every installation. Disabling
+the setting switches only messages received afterwards to the provider-local
+format; older messages keep the ID they were saved with and their attachments
+remain fetchable.
 
 **Deduplicate on the top-level `deviceId` plus `messageId`**, not on
 `messageId` alone. The content-derived ID removes cross-device collisions but
@@ -372,10 +372,10 @@ are reported back to the cloud identically to SMS.
 
 ## Limits and carrier behavior
 
-- **Global MMS message ID.** New installations derive the `mms:downloaded`
-  `messageId` from message content; upgrades keep the legacy provider `_id`
-  until it is enabled in *Settings → Inbox* or through
-  `PATCH /settings {"receiver":{"mms_global_message_id":true}}`. See
+- **Global MMS message ID.** The `mms:downloaded` `messageId` is derived from
+  message content by default; to use the provider-local `_id` instead, disable
+  it in *Settings → Inbox* or through
+  `PATCH /settings {"receiver":{"mms_global_message_id":false}}`. See
   [Message ID and deduplication](#message-id-and-deduplication).
 - **Inline attachment limit.** A received attachment is inlined (base64) into
   the `mms:downloaded` webhook payload and into cloud inbox uploads only when
