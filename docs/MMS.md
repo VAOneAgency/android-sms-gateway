@@ -183,7 +183,7 @@ downloaded.
 {
   "event": "mms:received",
   "payload": {
-    "messageId": "hex-derived-id",
+    "messageId": "mms:b1f6c2d9a84e7f0359c1d6b8e2a4f70c",
     "sender": "+15550009999",
     "recipient": "+15551234567",
     "simNumber": 1,
@@ -235,11 +235,12 @@ The `mms:downloaded` `messageId` has two formats, selected by
 `PATCH /settings {"receiver":{"mms_global_message_id":true}}`, scope
 `settings:write`):
 
-- **Enabled (default on new installations).** The first 18 bytes (144 bits,
-  36 lowercase hex digits) of the SHA-256 digest of the sender, receive
-  timestamp, subject, body, sorted TO recipients, and sorted attachment
-  metadata (content type, name, size), with no prefix. The resulting 36
-  characters fit the cloud inbox `ExtID` column. Provider-local values
+- **Enabled (default on new installations).** `mms:` followed by the first
+  16 bytes (128 bits, 32 lowercase hex digits) of the SHA-256 digest of the
+  sender, receive timestamp, subject, body, sorted TO recipients, and sorted
+  attachment metadata (content type, name, size). The resulting 36 characters
+  fit the cloud inbox `ExtID` column and are used unchanged as the webhook
+  `messageId`, the inbox row id and the attachment key. Provider-local values
   (`_id`, `partId`) and inline attachment bytes are excluded, so the ID does
   not depend on the handset and stays stable across retries and inbox exports.
 - **Disabled (default when upgrading an existing installation).** The

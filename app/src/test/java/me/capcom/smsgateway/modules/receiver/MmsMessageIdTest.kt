@@ -86,8 +86,8 @@ internal class MmsMessageIdTest {
     fun idHasHexShape() {
         val id = message().globalId()
 
-        assertEquals(36, id.length)
-        assertTrue(Regex("^[0-9a-f]{36}$").matches(id))
+        assertEquals(32, id.length)
+        assertTrue(Regex("^[0-9a-f]{32}$").matches(id))
     }
 
     private fun message() = MmsContentReader.MmsMessage(

@@ -175,5 +175,3 @@ class IncomingMessagesService(
         }
     }
 }
-
-internal fun legacyMmsInboxId(messageId: String): String = "mms:" + messageId.hashCode()

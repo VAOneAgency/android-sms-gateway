@@ -26,12 +26,16 @@ fun MmsContentReader.MmsMessage.globalId(): String {
         parts,
     )
 
-    val digest = MessageDigest.getInstance("SHA-256")
-        .digest(canonical.toByteArray(Charsets.UTF_8))
-    return digest.copyOf(18).joinToString("") { "%02x".format(it) }
+    return hashHex(canonical, 16)
 }
 
-private fun encode(vararg values: String?): String = values.joinToString("") { value ->
+internal fun hashHex(canonical: String, bytes: Int): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+        .digest(canonical.toByteArray(Charsets.UTF_8))
+    return digest.copyOf(bytes).joinToString("") { "%02x".format(it) }
+}
+
+internal fun encode(vararg values: String?): String = values.joinToString("") { value ->
     val text = value.orEmpty()
     "${text.length}:$text"
 }

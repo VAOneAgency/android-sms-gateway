@@ -1,5 +1,7 @@
 package me.capcom.smsgateway.modules.receiver.data
 
+import me.capcom.smsgateway.modules.receiver.encode
+import me.capcom.smsgateway.modules.receiver.hashHex
 import java.util.Arrays
 import java.util.Date
 
@@ -13,7 +15,7 @@ sealed class InboxMessage(
     class Text(val text: String, address: String, date: Date, subscriptionId: Int?) :
         InboxMessage(address, date, subscriptionId) {
         override val id: String
-            get() = ("text:" + hashCode().toUInt().toString(16)).limit(36)
+            get() = "text:" + hashCode().toUInt().toString(16)
 
         override fun equals(other: Any?): Boolean {
             return super.equals(other) && (other as? Text)?.text == this.text
@@ -27,7 +29,7 @@ sealed class InboxMessage(
     class Data(val data: ByteArray?, address: String, date: Date, subscriptionId: Int?) :
         InboxMessage(address, date, subscriptionId) {
         override val id: String
-            get() = ("data:" + hashCode().toUInt().toString(16)).limit(36)
+            get() = "data:" + hashCode().toUInt().toString(16)
 
         override fun equals(other: Any?): Boolean {
             return super.equals(other) && Arrays.equals((other as? Data)?.data, this.data)
@@ -49,7 +51,7 @@ sealed class InboxMessage(
         subscriptionId: Int?
     ) : InboxMessage(address, date, subscriptionId) {
         override val id: String
-            get() = ("mms-header:" + (messageId ?: transactionId)).limit(36)
+            get() = "mms-header:" + hashHex(encode(messageId, transactionId), 12)
 
         override fun equals(other: Any?): Boolean {
             return other is MmsHeaders && other.transactionId == this.transactionId
@@ -79,7 +81,7 @@ sealed class InboxMessage(
         )
 
         override val id: String
-            get() = ("mms:" + messageId).limit(36)
+            get() = "mms:" + messageId
 
         override fun equals(other: Any?): Boolean {
             return other is MMS && other.messageId == this.messageId
@@ -105,9 +107,4 @@ sealed class InboxMessage(
         result = 31 * result + (subscriptionId ?: 0)
         return result
     }
-}
-
-fun String.limit(l: Int): String {
-    if (this.length <= l) return this
-    return this.substring(0, l)
 }
